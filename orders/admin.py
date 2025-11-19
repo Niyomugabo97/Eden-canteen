@@ -1,12 +1,19 @@
 # orders/admin.py
 from django.contrib import admin
-from .models import Category, Item, Order, OrderItem
+from django.urls import path
+from django.shortcuts import render
+from .models import Category, Item, Order, OrderItem, Message
+from .firebase import firebase_db  # import your Firebase reference
 
+# -----------------------------
+# Order and OrderItem Admin
+# -----------------------------
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
     fields = ("item", "quantity", "price")
     readonly_fields = ("price",)
     extra = 0
+
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
@@ -32,8 +39,62 @@ class OrderAdmin(admin.ModelAdmin):
             item_name = oi.item.name if oi.item else "(deleted item)"
             parts.append(f"{item_name} x{oi.quantity}")
         return ", ".join(parts)
+
     items_summary.short_description = "Items"
 
+
+# -----------------------------
+# Register Category, Item, Message
+# -----------------------------
 admin.site.register(Category)
 admin.site.register(Item)
 
+
+@admin.register(Message)
+class MessageAdmin(admin.ModelAdmin):
+    list_display = ("id", "name", "user", "message", "reply", "created_at", "replied_at")
+    search_fields = ("name", "user__username", "message", "reply")
+    readonly_fields = ("created_at", "replied_at")
+
+
+# -----------------------------
+# Custom Admin View for Firebase Messages
+# -----------------------------
+class FirebaseAdminMixin:
+    def get_urls(self):
+        urls = super().get_urls()
+        custom_urls = [
+            path(
+                "messages/",  # /admin/messages/
+                self.admin_site.admin_view(self.firebase_messages_view),
+                name="firebase_messages",
+            ),
+        ]
+        return custom_urls + urls
+
+    def firebase_messages_view(self, request):
+        ref = firebase_db.child("messages")
+        messages = ref.get() or {}
+        messages_list = [{"id": key, **value} for key, value in messages.items()]
+
+        context = dict(
+            self.admin_site.each_context(request),
+            messages=messages_list,
+        )
+        return render(request, "dashboard/admin_messages.html", context)
+
+
+# -----------------------------
+# Register a dummy model to attach Firebase admin
+# -----------------------------
+from django.db import models
+
+class DummyFirebaseMessage(models.Model):
+    class Meta:
+        managed = False
+        verbose_name = "Firebase Message"
+        verbose_name_plural = "Firebase Messages"
+
+@admin.register(DummyFirebaseMessage)
+class DummyFirebaseMessageAdmin(FirebaseAdminMixin, admin.ModelAdmin):
+    change_list_template = "dashboard/admin_messages.html"

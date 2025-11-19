@@ -1,6 +1,9 @@
+# orders/models.py
 from django.db import models
 from django.contrib.auth.models import User
 from .firebase_helper import send_to_firebase
+from django.contrib import admin
+from .firebase import firebase_db
 
 
 # ========================
@@ -13,7 +16,7 @@ class Category(models.Model):
         verbose_name_plural = "categories"
         ordering = ['name']
 
-    def _str_(self):
+    def __str__(self):
         return self.name
 
 
@@ -32,7 +35,7 @@ class Item(models.Model):
     class Meta:
         ordering = ['-created_at']
 
-    def _str_(self):
+    def __str__(self):
         return self.name
 
     @property
@@ -44,8 +47,6 @@ class Item(models.Model):
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-
-        # Prepare data for Firebase
         data = {
             "id": self.id,
             "name": self.name,
@@ -56,10 +57,7 @@ class Item(models.Model):
             "image_url": self.image.url if self.image else None,
             "created_at": str(self.created_at),
         }
-
-        # Send to Firebase
         send_to_firebase("items", data)
-
 
 
 # ========================
@@ -84,7 +82,7 @@ class Order(models.Model):
     class Meta:
         ordering = ['-created_at']
 
-    def _str_(self):
+    def __str__(self):
         return f"Order #{self.id} - {self.full_name}"
 
     def calculate_total(self):
@@ -95,8 +93,6 @@ class Order(models.Model):
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-
-        # Prepare data for Firebase
         data = {
             "order_id": self.id,
             "user": self.user.username if self.user else None,
@@ -107,9 +103,7 @@ class Order(models.Model):
             "total_price": float(self.total_price),
             "created_at": str(self.created_at),
         }
-
         send_to_firebase("orders", data)
-
 
 
 # ========================
@@ -124,13 +118,11 @@ class OrderItem(models.Model):
     def get_subtotal(self):
         return self.quantity * self.price
 
-    def _str_(self):
+    def __str__(self):
         return f"{self.quantity} x {self.item.name}"
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-
-        # Prepare data for Firebase
         data = {
             "order_id": self.order.id,
             "item": self.item.name if self.item else None,
@@ -138,9 +130,7 @@ class OrderItem(models.Model):
             "price": float(self.price),
             "subtotal": float(self.get_subtotal()),
         }
-
         send_to_firebase("order_items", data)
-
 
 
 # ========================
@@ -161,13 +151,11 @@ class Payment(models.Model):
         verbose_name_plural = "payments"
         ordering = ['-created_at']
 
-    def _str_(self):
+    def __str__(self):
         return f"Payment for Order #{self.order.id}"
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-
-        # Prepare data for Firebase
         data = {
             "order_id": self.order.id,
             "method": self.method,
@@ -177,5 +165,68 @@ class Payment(models.Model):
             "payment_id": self.provider_payment_id,
             "created_at": str(self.created_at),
         }
-
         send_to_firebase("payments", data)
+
+
+# ========================
+# MESSAGE MODEL
+# ========================
+class Message(models.Model):
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    name = models.CharField(max_length=200)
+    message = models.TextField()
+    reply = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    replied_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Message from {self.name}"
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        data = {
+            "id": self.id,
+            "user": self.user.username if self.user else None,
+            "name": self.name,
+            "message": self.message,
+            "reply": self.reply,
+            "created_at": str(self.created_at),
+            "replied_at": str(self.replied_at),
+        }
+        send_to_firebase("messages", data)
+
+# orders/models.py
+# models.py
+from django.db import models
+
+class FirebaseMessage(models.Model):
+    class Meta:
+        managed = False  # Django won’t try to create a database table
+        verbose_name = "Firebase Message"
+        verbose_name_plural = "Firebase Messages"
+
+
+
+
+# Firebase Messages Admin (read-only)
+class FirebaseMessagesAdmin(admin.ModelAdmin):
+    change_list_template = "orders/admin_messages.html"
+
+    def changelist_view(self, request, extra_context=None):
+        ref = firebase_db.child("messages")
+        messages = ref.get()
+
+        if messages:
+            messages_list = [{"id": key, **value} for key, value in messages.items()]
+        else:
+            messages_list = []
+
+        extra_context = extra_context or {}
+        extra_context["messages"] = messages_list
+        return super().changelist_view(request, extra_context=extra_context)
+
+# Register the dummy FirebaseMessage model
+admin.site.register(FirebaseMessage, FirebaseMessagesAdmin)

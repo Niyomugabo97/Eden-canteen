@@ -108,10 +108,23 @@
         </div>
     </nav>
 
-    <!-- JS for AJAX Cart Badge Update -->
+    <!-- Messages container -->
+    <div id="messages-container" class="position-fixed top-0 start-50 translate-middle-x mt-3" style="z-index: 1050; width: 90%; max-width: 500px;">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- JS for AJAX Add to Cart -->
     <script>
     document.addEventListener('DOMContentLoaded', function() {
         const addToCartBtns = document.querySelectorAll('.add-to-cart-btn');
+        const messagesContainer = document.getElementById('messages-container');
 
         addToCartBtns.forEach(btn => {
             btn.addEventListener('click', function(e) {
@@ -121,6 +134,7 @@
                 fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
                 .then(response => response.json())
                 .then(data => {
+                    // Update cart badge
                     if (data.cart_quantity !== undefined) {
                         let badge = document.querySelector('.nav-item.position-relative .badge');
                         if (!badge) {
@@ -129,6 +143,25 @@
                             document.querySelector('.nav-item.position-relative a').appendChild(badge);
                         }
                         badge.textContent = data.cart_quantity;
+                    }
+
+                    // Show success message
+                    if (data.message) {
+                        const alertDiv = document.createElement('div');
+                        alertDiv.className = 'alert alert-success alert-dismissible fade show';
+                        alertDiv.role = 'alert';
+                        alertDiv.innerHTML = `
+                            ${data.message}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        `;
+                        messagesContainer.appendChild(alertDiv);
+
+                        // Auto remove after 4 seconds
+                        setTimeout(() => {
+                            alertDiv.classList.remove('show');
+                            alertDiv.classList.add('hide');
+                            alertDiv.remove();
+                        }, 4000);
                     }
                 });
             });
@@ -144,8 +177,58 @@
 
     <!-- FOOTER -->
     <footer class="text-center mt-auto">
-        <div class="container">
-            <p>&copy; 2025 Eden Canteen App. All rights reserved.</p>
+        <div class="container py-4">
+            <h5 class="fw-bold mb-3">Contact Us</h5>
+            <div class="mx-auto" style="max-width: 400px;">
+                <!-- Email Row -->
+                <div class="row align-items-center mb-3">
+                    <div class="col-2 text-end">
+                        <img src="https://cdn-icons-png.flaticon.com/512/561/561127.png" alt="Email" style="width: 28px; height: 28px;">
+                    </div>
+                    <div class="col-10 text-start">
+                       <a href="#" onclick="window.open('https://mail.google.com/mail/?view=cm&fs=1&to=claudeniyomugabo2022@gmail.com&su=Inquiry','_blank'); return false;" class="text-white text-decoration-none fs-6">
+                     Send Email via claudeniyomugabo2022@gmail.com
+                     </a>
+
+                    </div>
+                </div>
+
+                <!-- Call Row -->
+                <div class="row align-items-center mb-3">
+                    <div class="col-2 text-end">
+                        <img src="https://cdn-icons-png.flaticon.com/512/455/455705.png" alt="Call" style="width: 28px; height: 28px;">
+                    </div>
+                    <div class="col-10 text-start">
+                        <span class="fs-6">0787592790</span>
+                    </div>
+                </div>
+
+                <!-- WhatsApp Row -->
+                <div class="row align-items-center mb-3">
+                    <div class="col-2 text-end">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp" style="width: 32px; height: 32px;">
+                    </div>
+                    <div class="col-10 text-start">
+                        <a href="https://wa.me/250787592790" target="_blank" class="text-white text-decoration-none fs-6">
+                            WhatsApp Us
+                        </a>
+                    </div>
+                </div>
+
+                <!-- SMS Row -->
+                <div class="row align-items-center mb-3">
+                    <div class="col-2 text-end">
+                        <img src="https://cdn-icons-png.flaticon.com/512/724/724715.png" alt="SMS" style="width: 30px; height: 30px;">
+                    </div>
+                    <div class="col-10 text-start">
+                        <a href="{% url 'orders:send_message' %}" class="text-white text-decoration-none fs-6">
+                            Send Message
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <p class="mt-4 mb-0">&copy; 2025 Eden Canteen App. All rights reserved.</p>
         </div>
     </footer>
 

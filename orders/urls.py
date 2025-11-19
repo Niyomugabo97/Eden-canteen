@@ -28,27 +28,39 @@ urlpatterns = [
     path('accounts/login/', views.login_user, name='login'),
     path('accounts/logout/', views.logout_user, name='logout'),
 
-    # Checkout
-    path('checkout/', views.checkout, name='checkout'),
+  # Checkout
+path('checkout/', views.checkout, name='checkout'),
+path('order-success/<int:order_id>/', views.order_success, name='order_success'),
+
+
+# ========================
+# Send Message Page
+# ========================
+path('send-message/', views.send_message, name='send_message'),
+
 # ========================
 # Admin Dashboard Routes
 # ========================
-path('dashboard/', views.dashboard_home, name='dashboard-home'),  # Main admin dashboard
-path('dashboard/orders/', views.order_dashboard, name='order-dashboard'),  # All orders
-path('dashboard/item/add/', views.add_item, name='add-item'),
+path('dashboard/', views.dashboard_home, name='dashboard_home'),
+path('dashboard/orders/', views.order_dashboard, name='order-dashboard'),
+path('dashboard/item/add/', views.add_item, name='add_item'),
 path('dashboard/item/edit/<int:item_id>/', views.edit_item, name='edit-item'),
 path('dashboard/item/delete/<int:item_id>/', views.delete_item, name='delete-item'),
 
 # Manage Admins
 path('dashboard/manage-users/', views.manage_users, name='manage-users'),
 path('dashboard/make-admin/<int:user_id>/', views.make_admin, name='make-admin'),
-
 path('dashboard/make-superuser/<int:user_id>/', views.make_superuser, name='make-superuser'),
 
 # Manage Orders
-path('dashboard/manage-orders/', views.manage_orders, name='manage-orders'),
+path('dashboard/manage-orders/', views.order_dashboard, name='manage-orders'),
 path('dashboard/update-order/<int:order_id>/', views.update_order, name='update-order'),
 path('dashboard/delete-order/<int:order_id>/', views.delete_order, name='delete-order'),
 
+# View Messages
+path("send-message/", views.send_message, name="send_message"),
+path("dashboard/messages/", views.admin_messages, name="admin_messages"),
+# Reply to Message
+path('reply_message/<str:msg_id>/', views.reply_message, name='reply_message'),
 
 ]
