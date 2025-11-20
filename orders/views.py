@@ -11,7 +11,7 @@ from .models import Item, Category, Order
 from .forms import ItemForm, LoginForm, OrderForm, CustomUserCreationForm
 from .firebase import firebase_db
 from datetime import datetime
-
+from .models import Message
 # ============================
 # MENU & CATEGORY DISPLAY
 # ============================
@@ -305,7 +305,7 @@ def delete_order(request, order_id):
     messages.success(request, f"Order #{order.id} deleted successfully.")
     return redirect('orders:manage_orders')
 
-# ============================
+
 # MANAGE USERS
 # ============================
 
@@ -417,3 +417,16 @@ def reply_message(request, msg_id):
     # Pass message data to the template
     message_data["id"] = msg_id  # so you can use msg.id in the template if needed
     return render(request, "orders/reply_message.html", {"message": message_data})
+
+def delete_message(request, message_id):
+    # Reference to the specific message in Firebase
+    msg_ref = firebase_db.child("messages").child(message_id)
+    message_data = msg_ref.get()
+
+    if not message_data:
+        messages.error(request, "Message not found!")
+    else:
+        msg_ref.delete()
+        messages.success(request, f"Deleted message from {message_data.get('name')} successfully!")
+
+    return redirect('orders:admin_messages')
