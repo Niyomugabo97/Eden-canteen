@@ -1,9 +1,11 @@
 # orders/admin.py
 from django.contrib import admin
-from django.urls import path
 from django.shortcuts import render
-from .models import Category, Item, Order, OrderItem, Message
+from django.urls import path
+
 from .firebase import firebase_db  # import your Firebase reference
+from .models import Category, Item, Message, Order, OrderItem
+
 
 # -----------------------------
 # Order and OrderItem Admin
@@ -52,7 +54,15 @@ admin.site.register(Item)
 
 @admin.register(Message)
 class MessageAdmin(admin.ModelAdmin):
-    list_display = ("id", "name", "user", "message", "reply", "created_at", "replied_at")
+    list_display = (
+        "id",
+        "name",
+        "user",
+        "message",
+        "reply",
+        "created_at",
+        "replied_at",
+    )
     search_fields = ("name", "user__username", "message", "reply")
     readonly_fields = ("created_at", "replied_at")
 
@@ -77,9 +87,10 @@ class FirebaseAdminMixin:
         messages = ref.get() or {}
         messages_list = [{"id": key, **value} for key, value in messages.items()]
 
+        # Use a different key to avoid clobbering Django's `messages`
         context = dict(
             self.admin_site.each_context(request),
-            messages=messages_list,
+            firebase_messages=messages_list,
         )
         return render(request, "dashboard/admin_messages.html", context)
 
@@ -89,11 +100,13 @@ class FirebaseAdminMixin:
 # -----------------------------
 from django.db import models
 
+
 class DummyFirebaseMessage(models.Model):
     class Meta:
         managed = False
         verbose_name = "Firebase Message"
         verbose_name_plural = "Firebase Messages"
+
 
 @admin.register(DummyFirebaseMessage)
 class DummyFirebaseMessageAdmin(FirebaseAdminMixin, admin.ModelAdmin):

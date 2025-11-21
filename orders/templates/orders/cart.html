@@ -1,0 +1,63 @@
+<!-- templates/orders/cart.html -->
+{% extends 'orders/base.html' %}
+{% block title %}Your Cart · Canteen{% endblock %}
+
+{% block content %}
+  <section class="card-surface cart-wrapper">
+    <div class="cart-header">
+      <div>
+        <p class="eyebrow">Your selection</p>
+        <h1>Cart</h1>
+      </div>
+      <a class="btn-ghost" href="{% url 'orders:menu' %}">← Continue browsing</a>
+    </div>
+
+    {% if cart_items %}
+      <div class="cart-table-wrapper">
+        <table class="cart-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Qty</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in cart_items %}
+              <tr>
+                <td>
+                  <p class="item-name">{{ row.item.name }}</p>
+                  <p class="item-meta">{{ row.item.description|truncatechars:60 }}</p>
+                </td>
+                <td>{{ row.quantity }}</td>
+                <td>{{ row.subtotal|floatformat:2 }} FRW</td>
+                <td>
+                  <form
+                    action="{% url 'orders:remove_from_cart' row.item.id %}"
+                    method="post"
+                  >
+                    {% csrf_token %}
+                    <button type="submit" class="btn-link text-danger">Remove</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cart-summary">
+        <div>
+          <p class="label">Order total</p>
+          <p class="total">{{ total|floatformat:2 }} FRW</p>
+        </div>
+        <a href="{% url 'orders:checkout' %}" class="btn-primary">
+          Proceed to checkout
+        </a>
+      </div>
+    {% else %}
+      <p class="empty-state">Your cart is empty. Add meals from the menu.</p>
+    {% endif %}
+  </section>
+{% endblock %}

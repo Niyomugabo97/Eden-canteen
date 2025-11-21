@@ -1,0 +1,43 @@
+<!-- templates/orders/checkout.html -->
+{% extends 'orders/base.html' %}
+{% block title %}Checkout · Canteen{% endblock %}
+
+{% block content %}
+  <section class="split-layout">
+    <div class="card-surface">
+      <div class="checkout-section-header">
+        <p class="eyebrow">Review items</p>
+        <h2>Order summary</h2>
+      </div>
+      <ul class="summary-list">
+        {% for row in cart_items %}
+          <li>
+            <div>
+              <p class="item-name">{{ row.item.name }}</p>
+              <p class="item-meta">{{ row.quantity }} × {{ row.item.price|floatformat:2 }} FRW</p>
+            </div>
+            <p class="subtotal">{{ row.subtotal|floatformat:2 }} FRW</p>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="cart-summary">
+        <div>
+          <p class="label">Total</p>
+          <p class="total">{{ total_price|floatformat:2 }} FRW</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-surface">
+      <div class="checkout-section-header">
+        <p class="eyebrow">Delivery details</p>
+        <h2>Complete checkout</h2>
+      </div>
+      <form method="post" class="auth-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn-primary w-100 mt-3">Place order</button>
+      </form>
+    </div>
+  </section>
+{% endblock %}

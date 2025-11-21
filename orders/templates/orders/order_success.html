@@ -1,0 +1,58 @@
+<!-- templates/orders/order_success.html -->
+{% extends 'orders/base.html' %}
+{% block title %}Order #{{ order.id }} · Summary{% endblock %}
+
+{% block content %}
+  <section class="card-surface order-success">
+    <div class="success-header">
+      <div>
+        <p class="eyebrow">Thank you!</p>
+        <h1>Order #{{ order.id }}</h1>
+        <p class="order-meta">Placed on {{ order.created_at|date:"M j, Y · g:i a" }}</p>
+      </div>
+      <span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span>
+    </div>
+
+    <div class="order-summary-grid">
+      <div>
+        <p class="label">Customer</p>
+        <p class="value">{{ order.full_name }}</p>
+      </div>
+      <div>
+        <p class="label">Total</p>
+        <p class="value">{{ order.total_price|floatformat:2 }} FRW</p>
+      </div>
+      <div>
+        <p class="label">Delivery address</p>
+        <p class="value">{{ order.address|default:"Not provided" }}</p>
+      </div>
+    </div>
+
+    <div class="items-list">
+      <h2>Items</h2>
+      <ul>
+        {% for oi in order_items %}
+          <li>
+            <div>
+              <p class="item-name">{{ oi.item.name }}</p>
+              <p class="item-meta">{{ oi.quantity }} × {{ oi.price|floatformat:2 }} FRW</p>
+            </div>
+            <p class="subtotal">{{ oi.subtotal|floatformat:2 }} FRW</p>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    {% if payment %}
+      <div class="payment-summary">
+        <p class="label">Payment</p>
+        <p class="value">{{ payment.provider }} · {{ payment.amount|floatformat:2 }} FRW</p>
+      </div>
+    {% endif %}
+
+    <div class="order-success-actions">
+      <a class="btn-primary" href="{% url 'orders:menu' %}">Order again</a>
+      <a class="btn-ghost" href="{% url 'orders:view-orders' %}">View all orders</a>
+    </div>
+  </section>
+{% endblock %}

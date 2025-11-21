@@ -1,52 +1,91 @@
-{% extends "orders/base.html" %}
-{% load static %}
+{% extends 'orders/base.html' %}
+{% block title %}Menu - Canteen{% endblock %}
 
 {% block content %}
-<div class="container my-4">
-    <h1 class="mb-4 text-center">Menu</h1>
-
-    {% if items %}
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-            {% for item in items %}
-                <div class="col">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-img-wrapper" style="width:100%; height:250px; overflow:hidden; display:flex; align-items:center; justify-content:center; background-color:#f8f9fa;">
-                            {% if item.image %}
-                                <img src="{{ item.image.url }}" alt="{{ item.name }}" style="max-width:100%; max-height:100%; object-fit:contain;">
-                            {% else %}
-                                <img src="{% static 'images/placeholder.png' %}" alt="No image" style="max-width:100%; max-height:100%; object-fit:contain;">
-                            {% endif %}
-                        </div>
-
-                        <div class="card-body d-flex flex-column">
-                            <h5 class="card-title">{{ item.name }}</h5>
-                            <p class="card-text mb-2"><strong>{{ item.price }} RWF</strong></p>
-                            <p class="card-text">{{ item.description|truncatewords:15 }}</p>
-
-                            <div class="mt-auto d-flex justify-content-between align-items-center flex-wrap gap-2">
-                                <a href="{% url 'orders:item-detail' item.pk %}" class="btn btn-outline-secondary btn-sm">Details</a>
-
-                                <form action="{% url 'orders:cart-add' item.pk %}" method="post" class="d-flex align-items-center gap-2">
-                                    {% csrf_token %}
-                                    <input type="number" name="quantity" value="1" min="1" class="form-control form-control-sm" style="width: 70px;">
-                                    <a href="{% url 'orders:cart-add' item.id %}" class="btn btn-primary add-to-cart-btn">Add to Cart</a>
-
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
-    {% else %}
-        <p class="text-center fs-5">No items available.</p>
-    {% endif %}
-
-    <!-- Links to cart and checkout -->
-    <div class="mt-4 text-center">
-        <a href="{% url 'orders:cart' %}" class="btn btn-gradient mx-1">View Cart</a>
-        <a href="{% url 'orders:checkout' %}" class="btn btn-gradient mx-1">Checkout</a>
-        <a href="{% url 'orders:menu-list' %}" class="btn btn-gradient mx-1">Menu</a>
+  <section class="menu-hero card-surface">
+    <div>
+      <p class="eyebrow">Freshly Prepared · Delivered Fast</p>
+      <h1>Explore the canteen menu</h1>
+      <p class="subtext">
+        Discover customer favorites and seasonal specials. Everything is cooked to
+        order, so you always enjoy the freshest ingredients.
+      </p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#items-grid">Browse Items</a>
+        <a class="btn-ghost" href="{% url 'orders:view-orders' %}">Track Orders</a>
+      </div>
     </div>
-</div>
+    <div class="hero-stats">
+      <div>
+        <span class="stat-value">{{ categories|length }}</span>
+        <span class="stat-label">Categories</span>
+      </div>
+      <div>
+        <span class="stat-value">{{ items|length }}</span>
+        <span class="stat-label">Items</span>
+      </div>
+      <div>
+        <span class="stat-value">10 min</span>
+        <span class="stat-label">Avg prep time</span>
+      </div>
+    </div>
+  </section>
+
+  <form method="get" class="search-form card-surface" action=".">
+    <label for="menu-search" class="visually-hidden">Search menu</label>
+    <input
+      id="menu-search"
+      type="text"
+      name="q"
+      placeholder="Search for a meal, ingredient, or category"
+      value="{{ request.GET.q }}"
+    >
+    <button type="submit">Search</button>
+  </form>
+
+  <div class="categories card-surface">
+    {% for c in categories %}
+      <a class="category" href="{% url 'orders:category_items' c.id %}">
+        {{ c.name }}
+      </a>
+    {% empty %}
+      <p class="empty-state">No categories yet.</p>
+    {% endfor %}
+  </div>
+
+  <div class="items-grid" id="items-grid">
+    {% for item in items %}
+      <article class="card menu-card">
+        <div class="image-container">
+          {% if item.image %}
+            <img src="{{ item.image.url }}" alt="{{ item.name }}">
+          {% else %}
+            <div class="image-fallback">
+              <span>{{ item.category.name|default:"Canteen" }}</span>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="card-content">
+          <div class="card-header">
+            <p class="category-chip">{{ item.category.name|default:"General" }}</p>
+            <p class="price-tag">{{ item.price|floatformat:2 }} FRW</p>
+          </div>
+          <h3>
+            <a href="{% url 'orders:item_detail' item.id %}">{{ item.name }}</a>
+          </h3>
+          <p class="description">
+            {{ item.description|default:"No description provided."|truncatechars:120 }}
+          </p>
+
+          <form action="{% url 'orders:add_to_cart' item.id %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn-primary w-100">Add to cart</button>
+          </form>
+        </div>
+      </article>
+    {% empty %}
+      <p class="empty-state w-100 text-center">No items match your search.</p>
+    {% endfor %}
+  </div>
 {% endblock %}

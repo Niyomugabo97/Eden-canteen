@@ -1,0 +1,123 @@
+<!-- templates/dashboard/dashboard.html -->
+{% extends 'orders/base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+  <section class="card-surface admin-header">
+    <div>
+      <p class="eyebrow">Control center</p>
+      <h1>Admin dashboard</h1>
+      <p class="subtext">Track menu items, monitor orders, and respond to customers.</p>
+    </div>
+    <nav class="admin-nav">
+      <a class="btn-primary" href="{% url 'orders:add_item' %}">Add item</a>
+      <a class="btn-ghost" href="{% url 'orders:manage_users' %}">Manage users</a>
+      <a class="btn-ghost" href="{% url 'orders:manage_orders' %}">Orders</a>
+      <a class="btn-ghost" href="{% url 'orders:admin_messages' %}">Messages</a>
+    </nav>
+  </section>
+
+  <section class="admin-stats-grid">
+    <div class="card-surface admin-stat">
+      <p class="label">Menu items</p>
+      <p class="stat-value">{{ stats.items }}</p>
+      <p class="stat-detail">Live items available for ordering.</p>
+    </div>
+    <div class="card-surface admin-stat">
+      <p class="label">Total orders</p>
+      <p class="stat-value">{{ stats.orders }}</p>
+      <p class="stat-detail">All-time orders recorded.</p>
+    </div>
+    <div class="card-surface admin-stat">
+      <p class="label">In progress</p>
+      <p class="stat-value">{{ stats.pending }}</p>
+      <p class="stat-detail">Orders pending or preparing.</p>
+    </div>
+    <div class="card-surface admin-stat">
+      <p class="label">Revenue</p>
+      <p class="stat-value">{{ stats.revenue|default:0|floatformat:2 }} FRW</p>
+      <p class="stat-detail">Sum of all completed orders.</p>
+    </div>
+  </section>
+
+  <section class="card-surface admin-panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Menu</p>
+        <h2>Items</h2>
+      </div>
+      <a class="btn-ghost" href="{% url 'orders:add_item' %}">+ Add item</a>
+    </div>
+
+    <div class="admin-table-wrapper">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Updated</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in items %}
+            <tr>
+              <td>{{ i.name }}</td>
+              <td>{{ i.price|floatformat:2 }} FRW</td>
+              <td>{{ i.stock }}</td>
+              <td>{{ i.created_at|date:"M j, Y" }}</td>
+              <td class="table-actions">
+                <a href="{% url 'orders:edit_item' i.id %}">Edit</a>
+                <a href="{% url 'orders:delete_item' i.id %}" class="text-danger">Delete</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5">No menu items yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card-surface admin-panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Latest activity</p>
+        <h2>Recent orders</h2>
+      </div>
+      <a class="btn-ghost" href="{% url 'orders:manage_orders' %}">View all</a>
+    </div>
+
+    <div class="admin-table-wrapper">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Customer</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Placed</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in orders|slice:":10" %}
+            <tr>
+              <td>#{{ o.id }}</td>
+              <td>{{ o.full_name }}</td>
+              <td>{{ o.total_price|floatformat:2 }} FRW</td>
+              <td><span class="status-pill status-{{ o.status }}">{{ o.get_status_display }}</span></td>
+              <td>{{ o.created_at|date:"M j, Y · g:i a" }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5">No orders yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

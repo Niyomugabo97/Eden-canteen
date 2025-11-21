@@ -1,43 +1,48 @@
-{% extends "orders/base.html" %}
+<!-- templates/orders/order_list.html -->
+{% extends 'orders/base.html' %}
+{% block title %}My Orders · Canteen{% endblock %}
+
 {% block content %}
-<h2>My Orders</h2>
-
-{% if orders %}
-  {% for order in orders %}
-    <div class="card mb-3">
-      <div class="card-header d-flex justify-content-between">
-        <span>
-          <strong>Order #{{ order.id }}</strong> — {% if order.created_at %}{{ order.created_at|date:"Y-m-d H:i" }}{% endif %} — 
-          <span class="{% if order.status == 'cancelled' %}text-danger{% endif %}">{{ order.status }}</span>
-        </span>
-        <span>Total: {{ order.total_price }} RWF</span>
+  <section class="card-surface orders-wrapper">
+    <div class="orders-header">
+      <div>
+        <p class="eyebrow">Order history</p>
+        <h1>My orders</h1>
       </div>
-      <div class="card-body">
-        <h5>Items:</h5>
-        <ul class="list-group">
-          {% for order_item in order.items.all %}
-            <li class="list-group-item d-flex justify-content-between">
-              <span>{{ order_item.item.name }} × {{ order_item.quantity }}</span>
-              <span>{{ order_item.price }} RWF</span>
-            </li>
-          {% empty %}
-            <li class="list-group-item">No items in this order.</li>
-          {% endfor %}
-        </ul>
-      </div>
-      <div class="card-footer d-flex justify-content-between align-items-center">
-        <div>Total Items: {{ order.items.count }}</div>
-        {% if order.status in 'pending preparing' %}
-        <form method="post" action="{% url 'orders:cancel-order' order.id %}">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-danger btn-sm">Cancel Order</button>
-        </form>
-        {% endif %}
-      </div>
+      <a class="btn-ghost" href="{% url 'orders:menu' %}">← Back to menu</a>
     </div>
-  {% endfor %}
-{% else %}
-  <p>You have no orders yet.</p>
-{% endif %}
 
+    {% if orders %}
+      <div class="order-cards">
+        {% for o in orders %}
+          <article class="order-card">
+            <div class="order-card__header">
+              <a href="{% url 'orders:order_success' o.id %}">
+                Order #{{ o.id }}
+              </a>
+              <span class="status-pill status-{{ o.status }}">{{ o.get_status_display }}</span>
+            </div>
+            <p class="order-meta">
+              Placed on {{ o.created_at|date:"M j, Y · g:i a" }}
+            </p>
+            <p class="order-total">Total: {{ o.total_price|floatformat:2 }} FRW</p>
+
+            <div class="order-actions">
+              <a href="{% url 'orders:order_success' o.id %}" class="btn-ghost">
+                View details
+              </a>
+              {% if o.status == "pending" or o.status == "preparing" %}
+                <form action="{% url 'orders:cancel_order' o.id %}" method="post">
+                  {% csrf_token %}
+                  <button type="submit" class="btn-link text-danger">Cancel</button>
+                </form>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty-state">You haven’t placed any orders yet.</p>
+    {% endif %}
+  </section>
 {% endblock %}

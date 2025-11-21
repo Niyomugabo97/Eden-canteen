@@ -21,14 +21,14 @@
                     {{ order.get_status_display }}
                 </span>
             </p>
-            <p><strong>Total:</strong> {{ order.total_price }} RWF</p>
+            <p><strong>Total:</strong> {{ order.total_price|floatformat:2 }} FRW</p>
 
             <h5 class="mt-4">Items</h5>
             <ul class="list-group">
                 {% for oi in order.items.all %}
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         {{ oi.quantity }} x {{ oi.item.name }}
-                        <span class="badge bg-gradient">{{ oi.price }} RWF each</span>
+                        <span class="badge bg-gradient">{{ oi.price|floatformat:2 }} FRW each</span>
                     </li>
                 {% endfor %}
             </ul>

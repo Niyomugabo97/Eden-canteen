@@ -1,0 +1,54 @@
+<!-- templates/dashboard/manage_users.html -->
+{% extends 'orders/base.html' %}
+{% block title %}Manage Users{% endblock %}
+
+{% block content %}
+  <section class="card-surface admin-panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Team access</p>
+        <h1>Manage users</h1>
+      </div>
+      <a class="btn-ghost" href="{% url 'orders:dashboard_home' %}">← Dashboard</a>
+    </div>
+
+    <div class="admin-table-wrapper">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Staff</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td>{{ u.username }}</td>
+              <td>{{ u.email|default:"-" }}</td>
+              <td>
+                {% if u.is_staff %}
+                  <span class="status-pill status-ready">Admin</span>
+                {% else %}
+                  <span class="status-pill status-pending">Member</span>
+                {% endif %}
+              </td>
+              <td class="table-actions">
+                {% if not u.is_staff %}
+                  <a href="{% url 'orders:make_admin' u.id %}">Promote to admin</a>
+                {% else %}
+                  <span class="text-muted">Already admin</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="4">No users available.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

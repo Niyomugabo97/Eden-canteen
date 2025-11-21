@@ -1,113 +1,63 @@
+# orders/forms.py
 from django import forms
-from django.contrib.auth.models import User
-from django.contrib.auth.forms import UserCreationForm
-from django.db import IntegrityError
-from django.contrib.auth import authenticate
-from .models import Item
-from .models import Order
+from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 
-# ------------------------------
-# SIGNUP FORM (email-based)
-# ------------------------------
-class CustomUserCreationForm(UserCreationForm):
-    email = forms.EmailField(
-        required=True,
-        label="Email",
-        widget=forms.EmailInput(attrs={'placeholder': 'Enter your email'})
-    )
-    password1 = forms.CharField(
-        label="Password",
-        widget=forms.PasswordInput(attrs={'placeholder': 'Enter your password'})
-    )
-    password2 = forms.CharField(
-        label="Confirm Password",
-        widget=forms.PasswordInput(attrs={'placeholder': 'Confirm your password'})
-    )
+from .models import Item, Order
 
-    class Meta:
-        model = User
-        fields = ("email", "password1", "password2")
-
-    def save(self, commit=True):
-        try:
-            user = super().save(commit=False)
-            user.username = self.cleaned_data["email"].lower()  # Use email as username
-            user.email = self.cleaned_data["email"].lower()
-
-            if commit:
-                user.save()
-
-            return user
-
-        except IntegrityError:
-            raise forms.ValidationError(
-                "An account with this email already exists. Please log in instead."
-            )
-        except Exception as e:
-            raise forms.ValidationError(
-                f"An unexpected error occurred: {str(e)}"
-            )
+User = get_user_model()
 
 
-# ------------------------------
-# LOGIN FORM
-# ------------------------------
-class LoginForm(forms.Form):
-    email = forms.EmailField(
-        label="Email",
-        widget=forms.EmailInput(attrs={'placeholder': 'Enter your email'})
-    )
-    password = forms.CharField(
-        label="Password",
-        widget=forms.PasswordInput(attrs={'placeholder': 'Enter your password'})
-    )
-
-    def clean(self):
-        email = self.cleaned_data.get('email')
-        password = self.cleaned_data.get('password')
-
-        # Prevent NoneType errors
-        if not email or not password:
-            raise forms.ValidationError("Please enter both email and password.")
-
-        try:
-            user = User.objects.filter(email=email).first()
-            if user is None:
-                raise forms.ValidationError(
-                    "No account found with this email. Please sign up first."
-                )
-
-            user = authenticate(username=user.username, password=password)
-            if user is None:
-                raise forms.ValidationError(
-                    "Invalid email or password. Please try again."
-                )
-
-            self.user = user
-            return self.cleaned_data
-
-        except Exception as e:
-            raise forms.ValidationError(f"An error occurred: {str(e)}")
-
-    def get_user(self):
-        return getattr(self, "user", None)
-
-
-# ------------------------------
-# ITEM FORM (for admin dashboard)
-# ------------------------------
 class ItemForm(forms.ModelForm):
     class Meta:
         model = Item
-        fields = ['name', 'description', 'price', 'image', 'category']
+        fields = [
+            "category",
+            "name",
+            "description",
+            "price",
+            "image",
+            "available",
+            "stock",
+        ]
+
+
+class LoginForm(AuthenticationForm):
+    username = forms.CharField(label="Email or username")
+
+    def clean(self):
+        """Allow users to login using either their username or email address.
+
+        If the provided identifier looks like an email, attempt to find the
+        corresponding user and replace the username field with the actual
+        username before delegating to the parent clean method.
+        """
+        username = self.cleaned_data.get("username")
+        password = self.cleaned_data.get("password")
+
+        if username and "@" in username:
+            # try to resolve email to a username
+            try:
+                user = User.objects.filter(email__iexact=username.strip()).first()
+                if user:
+                    # replace the username value with the real username so
+                    # AuthenticationForm.authenticate will work as expected
+                    self.cleaned_data["username"] = user.username
+            except Exception:
+                pass
+
+        return super().clean()
 
 
 class OrderForm(forms.ModelForm):
     class Meta:
         model = Order
-        fields = ['full_name', 'phone', 'address']
-        widgets = {
-            'full_name': forms.TextInput(attrs={'placeholder': 'Your full name', 'class': 'form-control'}),
-            'phone': forms.TextInput(attrs={'placeholder': 'Phone number', 'class': 'form-control'}),
-            'address': forms.TextInput(attrs={'placeholder': 'Delivery address', 'class': 'form-control'}),
-        }
+        fields = ["full_name", "phone", "address"]
+
+
+class CustomUserCreationForm(UserCreationForm):
+    email = forms.EmailField(required=True)
+
+    class Meta:
+        model = User
+        fields = ("username", "email", "password1", "password2")

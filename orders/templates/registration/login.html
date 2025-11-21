@@ -1,0 +1,19 @@
+<!-- templates/registration/login.html -->
+{% extends 'orders/base.html' %}
+{% block title %}Login · Canteen{% endblock %}
+
+{% block content %}
+  <section class="auth-card card-surface">
+    <h1>Welcome back</h1>
+    <p class="subtext">Sign in to continue ordering your favorites.</p>
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn-primary w-100 mt-3">Login</button>
+    </form>
+    <p class="mt-3 text-center">
+      Don't have an account?
+      <a href="{% url 'orders:signup' %}">Create one</a>
+    </p>
+  </section>
+{% endblock %}

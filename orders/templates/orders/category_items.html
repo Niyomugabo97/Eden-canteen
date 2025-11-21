@@ -1,0 +1,41 @@
+<!-- templates/orders/category_items.html -->
+{% extends 'orders/base.html' %}
+{% block title %}{{ category.name }} · Menu{% endblock %}
+
+{% block content %}
+  <section class="card-surface category-hero">
+    <div>
+      <p class="eyebrow">Category</p>
+      <h1>{{ category.name }}</h1>
+      <p class="subtext">
+        Hand-picked dishes curated specially for this category. Add your favorites straight to your cart.
+      </p>
+    </div>
+    <a class="btn-ghost" href="{% url 'orders:menu' %}">← Back to all items</a>
+  </section>
+
+  <div class="items-grid">
+    {% for item in items %}
+      <article class="card menu-card">
+        <div class="card-content">
+          <div class="card-header">
+            <p class="category-chip">{{ category.name }}</p>
+            <p class="price-tag">{{ item.price|floatformat:2 }} FRW</p>
+          </div>
+
+          <h3><a href="{% url 'orders:item_detail' item.id %}">{{ item.name }}</a></h3>
+          <p class="description">
+            {{ item.description|default:"No description provided."|truncatechars:120 }}
+          </p>
+
+          <form action="{% url 'orders:add_to_cart' item.id %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn-primary w-100">Add to cart</button>
+          </form>
+        </div>
+      </article>
+    {% empty %}
+      <p class="empty-state w-100 text-center">No items in this category yet.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

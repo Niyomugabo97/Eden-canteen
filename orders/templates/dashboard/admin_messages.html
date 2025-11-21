@@ -1,0 +1,49 @@
+<!-- templates/dashboard/admin_messages.html -->
+{% extends 'orders/base.html' %}
+{% block title %}User Messages{% endblock %}
+
+{% block content %}
+  <section class="card-surface admin-panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Customer feedback</p>
+        <h1>Messages</h1>
+      </div>
+      <a class="btn-ghost" href="{% url 'orders:dashboard_home' %}">← Dashboard</a>
+    </div>
+
+    {% if firebase_messages %}
+      <div class="admin-table-wrapper">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Message</th>
+              <th>Reply</th>
+              <th>Received</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in firebase_messages %}
+              <tr>
+                <td>{{ m.name }}</td>
+                <td>{{ m.email|default:"-" }}</td>
+                <td>{{ m.message }}</td>
+                <td>{{ m.reply|default:"—" }}</td>
+                <td>{{ m.created_at|date:"M j, Y · g:i a" }}</td>
+                <td class="table-actions">
+                  <a href="{% url 'orders:reply_message' m.id %}">Reply</a>
+                  <a href="{% url 'orders:delete_message' m.id %}" class="text-danger">Delete</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty-state">No messages yet.</p>
+    {% endif %}
+  </section>
+{% endblock %}

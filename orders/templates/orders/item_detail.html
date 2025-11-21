@@ -1,0 +1,44 @@
+<!-- templates/orders/item_detail.html -->
+{% extends 'orders/base.html' %}
+{% block title %}{{ item.name }} · Details{% endblock %}
+
+{% block content %}
+  <section class="item-detail card-surface">
+    <div class="detail-media">
+      {% if item.image %}
+        <img src="{{ item.image.url }}" alt="{{ item.name }}">
+      {% else %}
+        <div class="image-fallback">
+          <span>{{ item.category.name|default:"Canteen" }}</span>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="detail-body">
+      <p class="eyebrow">{{ item.category.name|default:"Menu" }}</p>
+      <h1>{{ item.name }}</h1>
+      <p class="price-highlight">{{ item.price|floatformat:2 }} FRW</p>
+      <p class="description">
+        {{ item.description|default:"No description has been provided for this item yet." }}
+      </p>
+
+      <ul class="detail-meta">
+        <li><strong>Status:</strong> {{ item.available|yesno:"Available,Currently unavailable" }}</li>
+        <li><strong>Added on:</strong> {{ item.created_at|date:"M j, Y" }}</li>
+      </ul>
+
+      <form action="{% url 'orders:add_to_cart' item.id %}" method="post" class="detail-actions">
+        {% csrf_token %}
+        <button type="submit" class="btn-primary w-100" {% if not item.available %}disabled{% endif %}>
+          {% if item.available %}
+            Add to cart
+          {% else %}
+            Not available
+          {% endif %}
+        </button>
+        <a class="btn-ghost w-100" href="{% url 'orders:menu' %}">Back to menu</a>
+      </form>
+    </div>
+  </section>
+{% endblock %}
+

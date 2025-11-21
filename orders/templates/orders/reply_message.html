@@ -1,0 +1,12 @@
+<!-- templates/orders/reply_message.html -->
+{% extends 'orders/base.html' %}
+{% block content %}
+  <h2>Reply to {{ message.name }}</h2>
+  <p>Original message: {{ message.message }}</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <textarea name="reply" rows="6" required>{{ message.reply }}</textarea>
+    <button type="submit">Send Reply</button>
+  </form>
+{% endblock %}

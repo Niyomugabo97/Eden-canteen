@@ -1,0 +1,27 @@
+[tool.black]
+line-length = 88
+target-version = ["py313"]
+include = '\.pyi?$'
+extend-exclude = '''
+(
+  /(\.venv|venv)/
+| /media/
+| /static/
+| /migrations/
+| /node_modules/
+)
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 88
+known_first_party = ["canteen_project", "orders"]
+skip = [
+  ".venv",
+  "venv",
+  "media",
+  "static",
+  "migrations",
+  "node_modules",
+]
+
